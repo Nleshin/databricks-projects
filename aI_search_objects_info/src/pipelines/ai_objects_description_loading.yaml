@@ -1,0 +1,70 @@
+resources:
+  jobs:
+    ai_objects_description_loading:
+      name: ai_objects_description_loading
+      description: >-
+        Pipeline for loading raw objects description from volume with files to
+        raw and bronze tables.
+
+        Volume - /Volumes/nleshin_catalog/raw_layer/objects_description
+
+        Raw - nleshin_catalog.raw_layer.objects_description
+
+        Bronze - nleshin_catalog.bronze_layer.objects_description_journal,
+        nleshin_catalog.bronze_layer.objects_description_mirror
+
+        This files need for RAG proccess searching information about different
+        store's objects.
+      email_notifications:
+        on_failure:
+          - nlshinnik@gmail.com
+      trigger:
+        pause_status: PAUSED
+        periodic:
+          interval: 15
+          unit: MINUTES
+      tasks:
+        - task_key: volume_2_raw_loading
+          notebook_task:
+            notebook_path: /Workspace/Users/nlshinnik@gmail.com/databricks-projects/aI_search_objects_info/src/notebooks/volume_2_raw_loading
+            source: WORKSPACE
+          environment_key: volume_2_raw_loading_environment
+        - task_key: raw_2_bronze_objects_loading
+          depends_on:
+            - task_key: volume_2_raw_loading
+          notebook_task:
+            notebook_path: /Workspace/Users/nlshinnik@gmail.com/databricks-projects/aI_search_objects_info/src/notebooks/raw_2_bronze_objects_loading
+            source: WORKSPACE
+          environment_key: volume_2_raw_loading_environment
+        - task_key: bronze_2_stg_objects_loading
+          depends_on:
+            - task_key: raw_2_bronze_objects_loading
+          notebook_task:
+            notebook_path: /Workspace/Users/nlshinnik@gmail.com/databricks-projects/aI_search_objects_info/src/notebooks/bronze_2_stg_objects_loading
+            source: WORKSPACE
+        - task_key: stg_2_silver_object_loading_hub
+          depends_on:
+            - task_key: bronze_2_stg_objects_loading
+          notebook_task:
+            notebook_path: /Workspace/Users/nlshinnik@gmail.com/databricks-projects/aI_search_objects_info/src/notebooks/stg_2_silver_object_loading_hub
+            source: WORKSPACE
+        - task_key: stg_2_silver_object_loading_satellite
+          depends_on:
+            - task_key: bronze_2_stg_objects_loading
+          notebook_task:
+            notebook_path: /Workspace/Users/nlshinnik@gmail.com/databricks-projects/aI_search_objects_info/src/notebooks/stg_2_silver_object_loading_satellite
+            source: WORKSPACE
+      queue:
+        enabled: true
+      parameters:
+        - name: date_interval_end
+          default: "{{job.trigger.time.iso_datetime}}"
+        - name: job_run_id
+          default: "{{job.run_id}}"
+        - name: lookback_minutes
+          default: "15"
+      environments:
+        - environment_key: volume_2_raw_loading_environment
+          spec:
+            environment_version: "5"
+      performance_target: PERFORMANCE_OPTIMIZED
