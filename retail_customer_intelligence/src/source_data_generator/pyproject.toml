@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "retail-data-generator"
+version = "0.1.0"
+description = "Standalone stateful synthetic retail data generator"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+faker = ["Faker"]
+
+[tool.setuptools.packages.find]
+include = ["retail_data_generator*"]

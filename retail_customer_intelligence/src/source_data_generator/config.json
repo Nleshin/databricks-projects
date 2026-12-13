@@ -1,0 +1,47 @@
+{
+  "generator": {
+    "seed": 42,
+    "output_path": "/Volumes/nleshin_catalog/raw_layer",
+    "state_path": "/Volumes/nleshin_catalog/state_layer/retail_customer_intelligence__generator_state",
+    "formats": {
+      "customers": "csv",
+      "products": "json",
+      "carts": "json",
+      "cart_items": "json",
+      "orders": "json",
+      "order_items": "json",
+      "payments": "json",
+      "shipments": "json",
+      "customer_activity": "json",
+      "reviews": "json"
+    }
+  },
+  "initial": {
+    "customers": 100,
+    "products": 1
+  },
+  "generation": {
+    "customers": {"enabled": true, "create_min": 0, "create_max": 3},
+    "customer_activity": {"enabled": true, "create_min": 10, "create_max": 30},
+    "orders": {"enabled": true, "create_min": 5, "create_max": 15},
+    "payments": {"enabled": true},
+    "products": {"enabled": true, "create_min": 0, "create_max": 2},
+    "carts": {"enabled": false, "create_min": 1, "create_max": 5},
+    "cart_items": {"enabled": false},
+    "order_items": {"enabled": false},
+    "shipments": {"enabled": false},
+    "reviews": {"enabled": false, "create_min": 0, "create_max": 5}
+  },
+  "mutations": {
+    "customers": {"update_probability": 0.15, "delete_probability": 0.02},
+    "products": {"update_probability": 0.10, "delete_probability": 0.01}
+  },
+  "data_quality": {
+    "duplicates": {"enabled": false, "probability": 0.03},
+    "late_events": {"enabled": true, "probability": 0.10, "max_delay_hours": 72},
+    "invalid_records": {"enabled": false, "probability": 0.01}
+  },
+  "schema_evolution": {
+    "enabled": false
+  }
+}
